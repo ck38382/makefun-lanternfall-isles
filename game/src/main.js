@@ -8,7 +8,7 @@
 import { BEST_KEY, STEP } from './config.js';
 import { createRandom } from './random.js';
 import { createWorld, EVENT_OVER } from './world.js';
-import { ACTION_CONFIRM, ACTION_PAUSE, createInput } from './input.js';
+import { ACTION_CONFIRM, ACTION_PAUSE, ACTION_CODEX, createInput } from './input.js';
 import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
 import { stageShot } from './shots.js';
 
@@ -60,6 +60,12 @@ function settleBest() {
   }
 }
 
+/** The codex key toggles the collection ledger mid-run; it never counts as confirm. */
+function toggleCodex() {
+  const st = world.state;
+  st.showCodex = !st.showCodex;
+}
+
 function runShot(name) {
   const scene = stageShot(name, world);
   let painted = 0;
@@ -83,6 +89,7 @@ function frame(now) {
   } else if (screen === SCREEN_PAUSED) {
     if (snap.pause || snap.confirm) screen = SCREEN_PLAY;
   } else {
+    if (snap.codex) toggleCodex();
     acc += dt;
     let guard = 0;
     while (acc >= STEP && guard < 8 && screen === SCREEN_PLAY) {
@@ -90,14 +97,14 @@ function frame(now) {
       guard += 1;
       world.step(STEP, snap);
       snap.confirm = false;
-      if (world.state.event & EVENT_OVER) { settleBest(); screen = SCREEN_OVER; break; }
+      if (world.state.event & EVENT_OVER) { settleBest(); screen = SCREEN_OVER; world.state.showCodex = false; break; }
     }
     if (guard >= 8) acc = 0;
   }
 
   renderer.draw(world, world.state, screen, best);
   status.textContent = screen === SCREEN_PLAY
-    ? `Score ${world.state.score} · Landmarks ${world.state.lit} of 5 · Fireflies ${world.state.fireflies} · Best ${best}`
+    ? `Score ${world.state.score} · Landmarks ${world.state.lit} of 5 · Fireflies ${world.state.fireflies} · Shards ${world.state.shards} · Best ${best}`
     : screen === SCREEN_OVER ? 'Run complete — press Enter to sail again' : '';
   requestAnimationFrame(frame);
 }

@@ -4,6 +4,7 @@
 
 export const ACTION_CONFIRM = 1;
 export const ACTION_PAUSE = 2;
+export const ACTION_CODEX = 4;
 
 const LEFT = new Set(['ArrowLeft', 'KeyA']);
 const RIGHT = new Set(['ArrowRight', 'KeyD']);
@@ -11,6 +12,7 @@ const UP = new Set(['ArrowUp', 'KeyW']);
 const DOWN = new Set(['ArrowDown', 'KeyS']);
 const CONFIRM = new Set(['Space', 'Enter']);
 const PAUSE = new Set(['KeyP', 'Escape']);
+const CODEX = new Set(['KeyC', 'Tab']);
 
 export function createInput(target) {
   let left = false;
@@ -28,6 +30,8 @@ export function createInput(target) {
     else if (event.code === 'ShiftLeft' || event.code === 'ShiftRight') sprint = true;
     else if (CONFIRM.has(event.code)) {
       if (!event.repeat) actions |= ACTION_CONFIRM;
+    } else if (CODEX.has(event.code)) {
+      if (!event.repeat) actions |= ACTION_CODEX;
     } else if (PAUSE.has(event.code)) {
       if (!event.repeat) actions |= ACTION_PAUSE;
     } else return;
@@ -60,6 +64,7 @@ export function createInput(target) {
       sprint,
       confirm: (actions & ACTION_CONFIRM) !== 0,
       pause: (actions & ACTION_PAUSE) !== 0,
+      codex: (actions & ACTION_CODEX) !== 0,
     };
     actions = 0;
     return snap;

@@ -4,8 +4,8 @@
 // and confirms on arrival, so the frame is what a short game really looks like and the same
 // seed always gives the same frame.
 
-import { TILE, LANDMARKS, FIREFLY, MAP } from './config.js';
-import { T, isWater, tileAt } from './world.js';
+import { TILE, LANDMARKS, FIREFLY } from './config.js';
+import { T, isWater, tileAt, MAP } from './world.js';
 import { SCREEN_OVER, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
 
 const START_SECONDS = 5;
@@ -93,10 +93,10 @@ function autopilot(world) {
   return { ...idle, confirm: true };
 }
 
-/** Set `world` to the named scene (start, play or end; any other name is start) and return the screen to draw. */
+/** Set `world` to the named scene (start, play, panel or end; any other name is start) and return the screen to draw. */
 export function stageShot(name, world) {
   world.reset();
-  if (name !== 'play' && name !== 'end') {
+  if (name !== 'play' && name !== 'panel' && name !== 'end') {
     for (let i = 0; i < START_SECONDS * 60; i += 1) {
       world.step(1 / 60, autopilot(world));
       if (world.state.event & 0x4) break;
@@ -110,5 +110,7 @@ export function stageShot(name, world) {
     world.step(1 / 60, input);
     if (world.state.event & 0x4) { over = true; break; }
   }
+  // The codex shot keeps the ledger open over the final play view.
+  if (name === 'panel') world.state.showCodex = true;
   return { screen: over ? SCREEN_OVER : SCREEN_PLAY, best: world.state.score };
 }

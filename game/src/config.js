@@ -34,6 +34,12 @@ export const FIREFLY = {
   pickup: 18,            // pickup radius
 };
 
+export const SHARDS = {
+  count: 15,
+  points: 50,
+  pickup: 20,            // pickup radius
+};
+
 export const BOAT = {
   docks: 3,
   dockRange: 40,         // board range at a dock
@@ -58,6 +64,7 @@ export const PALETTE = {
   landmark: '#c9a24b',
   landmarkLit: '#ffe9a3',
   firefly: '#fff3b0',
+  shard: '#7ae7ff',
   panel: 'rgba(12, 18, 32, 0.82)',
   text: '#eef1f5',
   muted: '#9aa3b2',

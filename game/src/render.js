@@ -3,7 +3,7 @@
 // landmarks, and finishes with the heads-up display: score, stamina, discovery and the
 // minimap that fills in as the world is explored.
 
-import { VIEW, MAP, TILE, PLAYER, PALETTE, FONT, LANDMARKS, FIREFLY, BOAT } from './config.js';
+import { VIEW, MAP, TILE, PLAYER, PALETTE, FONT, LANDMARKS, FIREFLY, SHARDS, BOAT } from './config.js';
 import { T, isWater } from './world.js';
 
 export const SCREEN_TITLE = 'title';
@@ -171,18 +171,19 @@ export function createRenderer(canvas) {
   }
 
   function drawHud(world, state) {
-    panel(10, 10, 240, 74);
+    panel(10, 10, 280, 90);
     text(`Score ${state.score}`, 22, 32, 15, PALETTE.accent);
     text(`Fireflies ${state.fireflies}`, 22, 52);
-    text(`Landmarks ${state.lit} / ${LANDMARKS.count}`, 22, 70);
+    text(`Shards ${state.shards}`, 22, 72);
+    text(`Landmarks ${state.lit} / ${LANDMARKS.count}`, 22, 92);
     panel(VIEW.width - 210, 10, 200, 26);
     text(`Discovered ${discoveryPct(world)}%`, VIEW.width - 200, 27);
     // Stamina under the score panel.
-    panel(10, 92, 120, 16);
+    panel(10, 108, 120, 16);
     ctx.fillStyle = PALETTE.muted;
-    ctx.fillRect(14, 96, 112 * (state.stamina / PLAYER.staminaMax), 8);
+    ctx.fillRect(14, 112, 112 * (state.stamina / PLAYER.staminaMax), 8);
     ctx.strokeStyle = PALETTE.muted;
-    ctx.strokeRect(10.5, 92.5, 119, 15);
+    ctx.strokeRect(10.5, 108.5, 119, 15);
   }
 
   function drawLandmarks(world, camera) {
@@ -196,6 +197,24 @@ export function createRenderer(canvas) {
     }
   }
 
+  function drawShards(world, camera) {
+    for (const s of world.shards) {
+      if (s.taken) continue;
+      const sx = (s.x + 0.5) * TILE - camera.x;
+      const sy = (s.y + 0.5) * TILE - camera.y;
+      ctx.fillStyle = PALETTE.shard;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 6);
+      ctx.lineTo(sx + 4, sy);
+      ctx.lineTo(sx, sy + 6);
+      ctx.lineTo(sx - 4, sy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = PALETTE.shard;
+      ctx.fillRect(sx - 1, sy - 9, 2, 2);
+    }
+  }
+
   function drawCamera(world, state) {
     const cx = Math.min(Math.max(state.x - VIEW.width / 2, 0), ground.width - VIEW.width);
     const cy = Math.min(Math.max(state.y - VIEW.height / 2, 0), ground.height - VIEW.height);
@@ -206,9 +225,10 @@ export function createRenderer(canvas) {
   function titleScreen(best) {
     ctx.fillStyle = PALETTE.backdrop;
     ctx.fillRect(0, 0, VIEW.width, VIEW.height);
-    text('LANTERNFALL ISLES', VIEW.width / 2, 250, 46, PALETTE.accent, 'center');
-    text('Sail the archipelago. Light the five landmarks. Gather fireflies.', VIEW.width / 2, 300, 15, PALETTE.text, 'center');
-    text('WASD or arrows move · Shift sprints · E boards a boat at a dock · P pauses', VIEW.width / 2, 340, 13, PALETTE.muted, 'center');
+    text('LANTERNFALL ISLES', VIEW.width / 2, 210, 46, PALETTE.accent, 'center');
+    text('Sail the archipelago. Light the five landmarks. Gather fireflies.', VIEW.width / 2, 260, 15, PALETTE.text, 'center');
+    text('Hunt the 15 star shards hidden on the islands for +50 each.', VIEW.width / 2, 290, 14, PALETTE.shard, 'center');
+    text('WASD or arrows move · Shift sprints · E boards a boat at a dock · C opens the codex · P pauses', VIEW.width / 2, 340, 13, PALETTE.muted, 'center');
     text(`Best ${best}`, VIEW.width / 2, 420, 14, PALETTE.muted, 'center');
     text('Press Enter or Space to cast off', VIEW.width / 2, 470, 15, PALETTE.text, 'center');
   }
@@ -223,24 +243,53 @@ export function createRenderer(canvas) {
   function overScreen(world, state, best) {
     ctx.fillStyle = PALETTE.backdrop;
     ctx.fillRect(0, 0, VIEW.width, VIEW.height);
-    text(state.victory ? 'ALL LANDMARKS LIT' : 'THE ISLES SLEEP', VIEW.width / 2, 240, 40, PALETTE.accent, 'center');
-    text(`Score ${state.score}`, VIEW.width / 2, 310, 22, PALETTE.text, 'center');
-    text(`Fireflies ${state.fireflies} of ${FIREFLY.count} · Landmarks ${state.lit} of ${LANDMARKS.count}`, VIEW.width / 2, 350, 15, PALETTE.text, 'center');
-    text(`Discovered ${discoveryPct(world)}% · Time ${Math.round(state.time)}s · Sail ${state.onBoat ? 'yes' : 'no'}`, VIEW.width / 2, 380, 15, PALETTE.muted, 'center');
+    text(state.victory ? 'ALL LANDMARKS LIT' : 'THE ISLES SLEEP', VIEW.width / 2, 200, 40, PALETTE.accent, 'center');
+    text(`Score ${state.score}`, VIEW.width / 2, 270, 22, PALETTE.text, 'center');
+    text(`Fireflies ${state.fireflies} of ${FIREFLY.count} · Shards ${state.shards} of ${SHARDS.count} · Landmarks ${state.lit} of ${LANDMARKS.count}`, VIEW.width / 2, 310, 15, PALETTE.text, 'center');
+    text(`Discovered ${discoveryPct(world)}% · Time ${Math.round(state.time)}s · Sail ${state.onBoat ? 'yes' : 'no'}`, VIEW.width / 2, 350, 15, PALETTE.muted, 'center');
     text(`Best ${best}`, VIEW.width / 2, 430, 14, PALETTE.muted, 'center');
     text('Press Enter to sail again', VIEW.width / 2, 480, 15, PALETTE.text, 'center');
   }
 
-  /** Paint one frame: the requested screen, or the live play view with its HUD. */
+  /** Codex overlay: the collection ledger of the run, drawn over the live play view. */
+  function drawCodex(world, state) {
+    const w = 560;
+    const h = 300;
+    const x = (VIEW.width - w) / 2;
+    const y = (VIEW.height - h) / 2;
+    panel(x, y, w, h);
+    ctx.strokeStyle = PALETTE.muted;
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    text('ISLES CODEX', x + w / 2, y + 36, 20, PALETTE.accent, 'center');
+    const rows = [
+      ['Landmarks lit', `${state.lit} of ${LANDMARKS.count}`, LANDMARKS.points],
+      ['Fireflies', `${state.fireflies} of ${FIREFLY.count}`, FIREFLY.points],
+      ['Star shards', `${state.shards} of ${SHARDS.count}`, SHARDS.points],
+    ];
+    rows.forEach(([label, val, each], i) => {
+      const ry = y + 80 + i * 44;
+      text(label, x + 30, ry, 15, PALETTE.text);
+      text(val, x + w / 2, ry, 15, PALETTE.text, 'center');
+      text(`${each} pts each`, x + w - 30, ry, 13, PALETTE.muted, 'right');
+    });
+    const ry = y + 80 + rows.length * 44;
+    text('Total', x + 30, ry, 16, PALETTE.accent);
+    text(`${state.score}`, x + w / 2, ry, 16, PALETTE.accent, 'center');
+    text('C closes the codex', x + w / 2, ry + 34, 13, PALETTE.muted, 'center');
+  }
+
+  /** Paint one frame: the requested screen, or the live play view with its HUD and codex overlay. */
   function draw(world, state, screen, best) {
     if (screen === SCREEN_TITLE) { titleScreen(best); return; }
     if (screen === SCREEN_PAUSED) { pauseScreen(); return; }
     if (screen === SCREEN_OVER) { overScreen(world, state, best); return; }
     const camera = drawCamera(world, state);
+    drawShards(world, camera);
     drawLandmarks(world, camera);
     drawActor(world, state, camera);
     drawMinimap(world, state);
     drawHud(world, state);
+    if (state.showCodex) drawCodex(world, state);
   }
 
   return { paintGround, draw, SCREEN_TITLE, SCREEN_PLAY, SCREEN_PAUSED, SCREEN_OVER };

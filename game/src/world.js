@@ -3,7 +3,7 @@
 // snow peaks, five named landmarks to light, fireflies to gather, and docks where a boat
 // waits. The same seed always builds the same archipelago.
 
-import { MAP, TILE, LANDMARKS, FIREFLY, PLAYER, BOAT } from './config.js';
+import { MAP, TILE, LANDMARKS, FIREFLY, SHARDS, PLAYER, BOAT } from './config.js';
 import { fbm } from './noise.js';
 
 export const T = { DEEP: 0, SHALLOW: 1, SAND: 2, GRASS: 3, FOREST: 4, HILLS: 5, SNOW: 6 };
@@ -135,9 +135,11 @@ export function createWorld(rand) {
   const dockSpots = scatter(rand, tiles, BOAT.docks, (t, x, y) => t === T.SAND && spawnIsland[y * MAP.cols + x], 26);
   const docks = dockSpots.length > 0 ? dockSpots : scatter(rand, tiles, BOAT.docks, (t) => t === T.SAND, 26);
   const fireflies = scatter(rand, tiles, FIREFLY.count, (t) => t === T.GRASS || t === T.FOREST, 8);
+  // Star shards rest on land, spread wide: a side hunt that rewards leaving the spawn island.
+  const shards = scatter(rand, tiles, SHARDS.count, (t) => t === T.GRASS || t === T.FOREST || t === T.HILLS, 24);
 
   const world = {
-    tiles, heights, spawn, landmarks, docks, fireflies,
+    tiles, heights, spawn, landmarks, docks, fireflies, shards,
     discovered: new Uint8Array(MAP.cols * MAP.rows),
     state: null,
   };
@@ -173,6 +175,8 @@ function createState(world) {
     score: 0,
     lit: 0,
     fireflies: 0,
+    shards: 0,
+    showCodex: false,
     event: 0,
     over: false,
     victory: false,
@@ -245,6 +249,17 @@ function tryPickup(world, state) {
       f.taken = true;
       state.fireflies += 1;
       state.score += FIREFLY.points;
+      state.event |= EVENT_PICKUP;
+    }
+  }
+  for (const s of world.shards) {
+    if (s.taken) continue;
+    const dx = state.x - (s.x + 0.5) * TILE;
+    const dy = state.y - (s.y + 0.5) * TILE;
+    if (dx * dx + dy * dy <= SHARDS.pickup * SHARDS.pickup) {
+      s.taken = true;
+      state.shards += 1;
+      state.score += SHARDS.points;
       state.event |= EVENT_PICKUP;
     }
   }
