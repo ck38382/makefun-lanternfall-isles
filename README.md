@@ -1,8 +1,9 @@
-# Lanternfall Isles — Open-World Archipelago: Sail Between Procedural Islands, Light 5 Landmark Lanterns, Hunt 70 Fireflies & 15 Star Shards, Isles Codex Ledger, Fog-of-War Minimap & 600s Blitz Mode
+# Lanternfall Isles — Aurora Beacon
 
 An original open-world exploration game built for the make.fun competition
-**Best Open World Game** (`best-open-world-game-20261224-0000`). Rev 1 adds a
-shard hunt and a codex ledger to the base archipelago.
+**Best Open World Game** (`best-open-world-game-20261224-0000`). Rev 2 adds a
+hidden sixth landmark quest chain and a moon-pearl sailing hunt on top of
+rev 1's star shards and codex ledger.
 
 [![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/competitions/best-open-world-game-20261224-0000)
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/ck38382/makefun-lanternfall-isles/rank.svg)](https://make.fun/competitions/best-open-world-game-20261224-0000)
@@ -30,10 +31,16 @@ landmark lantern and gather fireflies before the night ends.
 - **Isles codex** (rev 1) — press C any time to open the ledger: landmarks
   lit, fireflies and shards gathered, with per-collection point values and
   the running total.
-- **Boat travel** — three docks let you row between islands by sea, but the
-  open water is dangerous: your boat takes damage far from shore.
-- **Two modes** — a free-form expedition, or a 600-second blitz where the
-  clock is the enemy.
+- **Aurora Beacon quest** (rev 2) — gather 5 star shards and the hidden
+  sixth landmark is revealed on high ground, marked on the minimap with a
+  light beam under drifting aurora ribbons. Sail there and light it for
+  +800. The HUD quest line tracks the chain step by step.
+- **Moon pearls** (rev 2) — 12 glowing pearls rest in the shallows around
+  the islands, worth 75 points each. Wading and sailing now pay, not just
+  walking.
+- **Boat travel** — three docks let you board and sail between islands;
+  press Space at a dock to board or step ashore. Sprinting on foot drains
+  stamina, shown under the HUD.
 
 ## Controls
 
@@ -84,11 +91,13 @@ network dependencies.
 
 ## Screenshots
 
-![Title screen](screenshots/1-start.jpg)
+![Exploring the isles with HUD and codex](screenshots/1-play.png)
 
-![Exploring the isles](screenshots/1-play.jpg)
+![The revealed Aurora Beacon](screenshots/2-beacon.png)
 
-![All landmarks lit](screenshots/1-end.jpg)
+![Sailing the shallows for moon pearls](screenshots/3-pearls.png)
+
+![All landmarks lit](screenshots/4-end.png)
 
 ## License
 
